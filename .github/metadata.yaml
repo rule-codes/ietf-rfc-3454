@@ -1,0 +1,2 @@
+description: Use this package when you prepare an internationalized string with stringprep (RFC 3454): its tables of mappings and prohibited code points, and the algorithm a profile such as SASLprep or nameprep runs.
+class: standard
