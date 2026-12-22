@@ -2,7 +2,7 @@ internal import Unicode_Normalization
 
 extension IETF.RFC.`3454`.Profile {
 
-    @frozen public struct Mapping: Sendable, Hashable {
+    @frozen public struct Mapping: Hashable {
 
         public let table: IETF.RFC.`3454`.Table
 

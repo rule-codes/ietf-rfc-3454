@@ -1,6 +1,6 @@
 extension IETF.RFC.`3454` {
 
-    @frozen public enum Table: Sendable, Hashable, CaseIterable {
+    @frozen public enum Table: Hashable, CaseIterable {
 
         case a1
 

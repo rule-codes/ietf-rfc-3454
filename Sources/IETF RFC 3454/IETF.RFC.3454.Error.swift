@@ -1,6 +1,6 @@
 extension IETF.RFC.`3454` {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
 
         case prohibited(Unicode.Scalar)
 
@@ -9,3 +9,5 @@ extension IETF.RFC.`3454` {
         case bidirectional
     }
 }
+
+extension IETF.RFC.`3454`.Error: Swift.Hashable {}
