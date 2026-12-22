@@ -41,15 +41,17 @@ extension IETF.RFC.`3454`.Profile {
         }
         if bidirectional { try Self.check(output) }
         var view = String.UnicodeScalarView()
-        view.append(contentsOf: output)
+        view.reserveCapacity(output.reduce(0) { $0 + UTF8.width($1) })
+        for scalar in output { view.append(scalar) }
         return String(view)
     }
 
     func map(_ string: String, as strings: Strings) throws(IETF.RFC.`3454`.Error) -> [Unicode.Scalar] {
         var mapped: [Unicode.Scalar] = []
+        mapped.reserveCapacity(string.unicodeScalars.count)
         for scalar in string.unicodeScalars {
             if strings == .stored, unassigned.contains(scalar) { throw .unassigned(scalar) }
-            mapped.append(contentsOf: map(scalar) ?? [scalar])
+            append(scalar, to: &mapped)
         }
         return mapped
     }
@@ -58,11 +60,18 @@ extension IETF.RFC.`3454`.Profile {
         prohibited.contains { $0.contains(scalar) }
     }
 
-    func map(_ scalar: Unicode.Scalar) -> [Unicode.Scalar]? {
+    func append(_ scalar: Unicode.Scalar, to mapped: inout [Unicode.Scalar]) {
         for mapping in mappings where mapping.table.contains(scalar) {
-            return mapping.replacement ?? mapping.table.mapping(of: scalar)
+            if let replacement = mapping.replacement {
+                mapped.append(contentsOf: replacement)
+            } else if let scalars = mapping.table.scalars(for: scalar) {
+                mapped.append(contentsOf: scalars.lazy.compactMap(Unicode.Scalar.init))
+            } else {
+                mapped.append(scalar)
+            }
+            return
         }
-        return nil
+        mapped.append(scalar)
     }
 
     static func check(_ scalars: [Unicode.Scalar]) throws(IETF.RFC.`3454`.Error) {

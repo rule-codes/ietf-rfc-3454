@@ -43,7 +43,7 @@ extension IETF.RFC.`3454`.Table {
     public func contains(_ scalar: Unicode.Scalar) -> Bool {
         switch self {
         case .b1, .b2, .b3:
-            return mapping(of: scalar) != nil
+            return scalars(for: scalar) != nil
 
         default:
             return IETF.RFC.`3454`.entry(of: scalar.value, in: ranges, width: 2, last: 1) != nil
@@ -51,6 +51,10 @@ extension IETF.RFC.`3454`.Table {
     }
 
     public func mapping(of scalar: Unicode.Scalar) -> [Unicode.Scalar]? {
+        scalars(for: scalar)?.compactMap(Unicode.Scalar.init)
+    }
+
+    func scalars(for scalar: Unicode.Scalar) -> ArraySlice<UInt32>? {
         let (table, scalars): ([UInt32], [UInt32])
         switch self {
         case .b1: (table, scalars) = (Self.b1Mapping, Self.b1Scalars)
@@ -60,7 +64,7 @@ extension IETF.RFC.`3454`.Table {
         }
         guard let entry = IETF.RFC.`3454`.entry(of: scalar.value, in: table, width: 3, last: 0) else { return nil }
         let start = Int(table[entry + 1])
-        return scalars[start..<start + Int(table[entry + 2])].compactMap(Unicode.Scalar.init)
+        return scalars[start..<start + Int(table[entry + 2])]
     }
 
     var ranges: [UInt32] {
