@@ -33,17 +33,37 @@ extension IETF.RFC.`3454` {
 extension IETF.RFC.`3454`.Profile {
 
     public func prepare(_ string: String, as strings: Strings) throws(IETF.RFC.`3454`.Error) -> String {
+        if let prepared = try prepareASCII(string, as: strings) { return prepared }
         let mapped = try map(string, as: strings)
         let output = normalized ? Unicode.Normalization.Form.kc.normalize(mapped) : mapped
-        for scalar in output {
-            if prohibits(scalar) { throw .prohibited(scalar) }
-            if strings == .stored, unassigned.contains(scalar) { throw .unassigned(scalar) }
-        }
+        try admit(output, as: strings)
         if bidirectional { try Self.check(output) }
         var view = String.UnicodeScalarView()
         view.reserveCapacity(output.reduce(0) { $0 + UTF8.width($1) })
         for scalar in output { view.append(scalar) }
         return String(view)
+    }
+
+    func prepareASCII(_ string: String, as strings: Strings) throws(IETF.RFC.`3454`.Error) -> String? {
+        var view = String.UnicodeScalarView()
+        view.reserveCapacity(string.utf8.count)
+        for byte in string.utf8 {
+            guard byte < 0x80 else { return nil }
+            let scalar = Unicode.Scalar(byte)
+            if strings == .stored, unassigned.contains(scalar) { throw .unassigned(scalar) }
+            append(scalar, to: &view)
+        }
+        let output = String(view)
+        guard output.utf8.allSatisfy({ $0 < 0x80 }) else { return nil }
+        try admit(output.utf8.lazy.map(Unicode.Scalar.init), as: strings)
+        return output
+    }
+
+    func admit(_ scalars: some Swift.Sequence<Unicode.Scalar>, as strings: Strings) throws(IETF.RFC.`3454`.Error) {
+        for scalar in scalars {
+            if prohibits(scalar) { throw .prohibited(scalar) }
+            if strings == .stored, unassigned.contains(scalar) { throw .unassigned(scalar) }
+        }
     }
 
     func map(_ string: String, as strings: Strings) throws(IETF.RFC.`3454`.Error) -> [Unicode.Scalar] {
@@ -60,7 +80,7 @@ extension IETF.RFC.`3454`.Profile {
         prohibited.contains { $0.contains(scalar) }
     }
 
-    func append(_ scalar: Unicode.Scalar, to mapped: inout [Unicode.Scalar]) {
+    func append(_ scalar: Unicode.Scalar, to mapped: inout some RangeReplaceableCollection<Unicode.Scalar>) {
         for mapping in mappings where mapping.table.contains(scalar) {
             if let replacement = mapping.replacement {
                 mapped.append(contentsOf: replacement)
