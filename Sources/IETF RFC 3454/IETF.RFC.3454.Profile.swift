@@ -1,7 +1,9 @@
+import Product_Macro
 internal import Unicode_Normalization
 
 extension IETF.RFC.`3454` {
 
+    @Memberwise
     @frozen public struct Profile: Hashable {
 
         public let mappings: [Mapping]
@@ -13,20 +15,6 @@ extension IETF.RFC.`3454` {
         public let bidirectional: Bool
 
         public let unassigned: IETF.RFC.`3454`.Table
-
-        public init(
-            mappings: [Mapping],
-            normalized: Bool,
-            prohibited: [IETF.RFC.`3454`.Table],
-            bidirectional: Bool,
-            unassigned: IETF.RFC.`3454`.Table
-        ) {
-            self.mappings = mappings
-            self.normalized = normalized
-            self.prohibited = prohibited
-            self.bidirectional = bidirectional
-            self.unassigned = unassigned
-        }
     }
 }
 
