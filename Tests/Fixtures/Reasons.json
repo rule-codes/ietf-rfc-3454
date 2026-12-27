@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 3454/IETF.RFC.3454.swift entry index",
+    "digest": "d73be75ef2c4c7fd-9ba7f1414b4841b8",
+    "claim": "safe",
+    "reason": "middle is half of lower &+ upper with 0 <= lower < upper by `while lower < upper`, so it is at least lower and below upper. lower starts at 0 and only grows, and upper starts at `var upper = table.count` and only shrinks, so 0 <= middle < table.count. The sum fits, since an entry takes 8 bytes or more and table.count is far below half of Int.max.",
+    "writer": 10119
+  },
+  {
+    "place": "Sources/IETF RFC 3454/IETF.RFC.3454.Profile.swift IETF.RFC.`3454`.Profile.prepareASCII result",
+    "digest": "c76087be82acce3d",
+    "claim": "unnoticeable",
+    "reason": "With nil in place of the output, prepare goes on with the general path, which maps, normalizes, admits and checks the same scalars. For a string whose code points and mapped code points are all ASCII, normalization changes nothing and the direction check passes, since tables C.8 and D.1 hold no ASCII code point, so the result is the same and only the speed changes.",
+    "writer": 10119
+  }
+]

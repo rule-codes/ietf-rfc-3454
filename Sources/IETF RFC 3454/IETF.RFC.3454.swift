@@ -7,17 +7,23 @@ extension IETF.RFC {
 
 extension IETF.RFC.`3454` {
 
-    static func entry(of point: UInt32, in table: [UInt32], width: Int, last: Int) -> Int? {
+    static func entry<Entry>(
+        of point: UInt32,
+        in table: [Entry],
+        first: (Entry) -> UInt32,
+        last: (Entry) -> UInt32
+    ) -> Entry? {
         var lower = 0
-        var upper = table.count / width
+        var upper = table.count
         while lower < upper {
-            let middle = (lower + upper) / 2
-            if point < table[middle * width] {
+            let middle = (lower &+ upper) &>> 1
+            let entry = table[middle]
+            if point < first(entry) {
                 upper = middle
-            } else if point > table[middle * width + last] {
-                lower = middle + 1
+            } else if point > last(entry) {
+                lower = middle &+ 1
             } else {
-                return middle * width
+                return entry
             }
         }
         return nil

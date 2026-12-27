@@ -27,7 +27,7 @@ extension IETF.RFC.`3454`.Profile {
         try admit(output, as: strings)
         if bidirectional { try Self.check(output) }
         var view = String.UnicodeScalarView()
-        view.reserveCapacity(output.reduce(0) { $0 + UTF8.width($1) })
+        view.reserveCapacity(output.reduce(0) { $0 &+ $1.utf8.count })
         for scalar in output { view.append(scalar) }
         return String(view)
     }
