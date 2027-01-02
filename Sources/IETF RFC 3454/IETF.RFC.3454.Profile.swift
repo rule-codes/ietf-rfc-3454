@@ -52,11 +52,11 @@ extension IETF.RFC.`3454`.Profile {
         output.reserveCapacity(scalars.count)
         var start = scalars.startIndex
         for index in scalars.indices where unassigned.contains(scalars[index]) {
-            output.append(contentsOf: Unicode.Normalization.Form.kc.normalize(scalars[start..<index]))
+            Unicode.Normalization.Form.kc.normalize(scalars[start..<index]) { output.append($0) }
             output.append(scalars[index])
             start = index &+ 1
         }
-        output.append(contentsOf: Unicode.Normalization.Form.kc.normalize(scalars[start...]))
+        Unicode.Normalization.Form.kc.normalize(scalars[start...]) { output.append($0) }
         return output
     }
 
