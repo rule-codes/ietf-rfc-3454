@@ -23,7 +23,7 @@ extension IETF.RFC.`3454`.Profile {
     public func prepare(_ string: String, as strings: Strings) throws(IETF.RFC.`3454`.Error) -> String {
         if let prepared = try prepareASCII(string, as: strings) { return prepared }
         let mapped = try map(string, as: strings)
-        let output = normalized ? Unicode.Normalization.Form.kc.normalize(mapped) : mapped
+        let output = normalized ? normalize(mapped) : mapped
         try admit(output, as: strings)
         if bidirectional { try Self.check(output) }
         var view = String.UnicodeScalarView()
@@ -44,6 +44,19 @@ extension IETF.RFC.`3454`.Profile {
         let output = String(view)
         guard output.utf8.allSatisfy({ $0 < 0x80 }) else { return nil }
         try admit(output.utf8.lazy.map(Unicode.Scalar.init), as: strings)
+        return output
+    }
+
+    func normalize(_ scalars: [Unicode.Scalar]) -> [Unicode.Scalar] {
+        var output: [Unicode.Scalar] = []
+        output.reserveCapacity(scalars.count)
+        var start = scalars.startIndex
+        for index in scalars.indices where unassigned.contains(scalars[index]) {
+            output.append(contentsOf: Unicode.Normalization.Form.kc.normalize(scalars[start..<index]))
+            output.append(scalars[index])
+            start = index &+ 1
+        }
+        output.append(contentsOf: Unicode.Normalization.Form.kc.normalize(scalars[start...]))
         return output
     }
 

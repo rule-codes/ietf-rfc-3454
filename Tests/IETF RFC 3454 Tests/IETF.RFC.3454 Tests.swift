@@ -20,6 +20,10 @@ extension `IETF.RFC.3454 Tests`.Test {
         unassigned: .a1
     )
 
+    static func scalars(of string: String) -> [Unicode.Scalar] {
+        Array(string.unicodeScalars)
+    }
+
     static func plain(
         mappings: [IETF.RFC.`3454`.Profile.Mapping] = [],
         unassigned: IETF.RFC.`3454`.Table = .a1
@@ -158,6 +162,19 @@ extension `IETF.RFC.3454 Tests`.Test.`Edge Case` {
     @Test
     func `a query allows unassigned code points`() throws {
         #expect(try Test.profile.prepare("\u{0221}", as: .query) == "\u{0221}")
+    }
+
+    @Test
+    func `a query keeps a code point unassigned in Unicode 3.2 and normalizes around it`() throws {
+        let prepared = try Test.profile.prepare("\u{2168}\u{1F100}\u{2168}", as: .query)
+        #expect(Test.scalars(of: prepared) == ["i", "x", "\u{1F100}", "i", "x"])
+        #expect(Test.scalars(of: try Test.profile.prepare("\u{1F100}", as: .query)) == ["\u{1F100}"])
+    }
+
+    @Test
+    func `a combining mark unassigned in Unicode 3.2 is neither reordered nor composed across`() throws {
+        let prepared = try Test.profile.prepare("a\u{0350}\u{0323}", as: .query)
+        #expect(Test.scalars(of: prepared) == ["a", "\u{0350}", "\u{0323}"])
     }
 
     @Test
